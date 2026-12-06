@@ -2693,5 +2693,57 @@ STATE_WATCHERS.loopFling = function(v)
     end
 end
 
-KB_HANDLERS.menu = function() if SHELL then SHELL.toggleMenu() end end
-KB_H
+KB_HANDLERS.fly = function() setFeature("fly", not FEATURES.fly.isRunning) end
+KB_HANDLERS.noclip = function() setFeature("noclip", not FEATURES.noclip.isRunning) end
+KB_HANDLERS.spin = function() setFeature("spin", not FEATURES.spin.isRunning) end
+KB_HANDLERS.fling = function() startFling() end
+KB_HANDLERS.emergency = emergency
+KB_HANDLERS.target = pickTarget
+KB_HANDLERS.route = function()
+    if routeJob then abortRoute("manuel") else startRoute(false) end
+end
+
+STATE_WATCHERS.perfMode = function(v)
+    notify(v and "Performans modu: efektler azaltıldı" or "Performans modu kapalı", "info")
+end
+STATE_WATCHERS.soundOn = function(v)
+    if not v and alarmSound then alarmSound:Stop() end
+end
+
+---------------------------------------------------------------- 29. TEMİZLİK
+_G.RIPX_CLEANUP = function()
+    pcall(emergency)
+    pcall(disconnectAll)
+    pcall(applyEsp, false)
+    pcall(applyFullbright, false)
+    pcall(antiRestore)
+    pcall(function()
+        if afkConn then afkConn:Disconnect(); afkConn = nil end
+    end)
+    pcall(function()
+        for _, c in ipairs(vehWatchers) do c:Disconnect() end
+        table.clear(vehWatchers)
+    end)
+    pcall(function()
+        if alarmSound then alarmSound:Destroy() end
+    end)
+    pcall(function()
+        if GUI then GUI:Destroy() end
+    end)
+    _G.RIPX_CLEANUP = nil
+end
+
+---------------------------------------------------------------- 30. AÇILIŞ
+if not GUI_OK then
+    notify("Arayüz kurulamadı, Sistem > Hata Raporu'na bak", "err")
+else
+    task.defer(function()
+        safe("loadConfig", loadConfig)
+        safe("images", loadAllImages)
+        if SHELL and SHELL.refreshTab then pcall(SHELL.refreshTab) end
+        notify("RIP X " .. VERSION .. " hazır — X butonuna dokun", "ok")
+    end)
+end
+
+-- Karakter zaten yüklüyse araç durumunu baştan tara
+safe("initialDetect", detectVehicle)
