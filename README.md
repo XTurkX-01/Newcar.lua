@@ -1,0 +1,2 @@
+# Newcar.lua
+İdk.lua
